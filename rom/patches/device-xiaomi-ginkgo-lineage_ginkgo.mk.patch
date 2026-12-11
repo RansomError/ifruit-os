@@ -1,0 +1,14 @@
+diff --git a/lineage_ginkgo.mk b/lineage_ginkgo.mk
+index 50f13abc7a5247a4c2acabc27ca80729c83586b8..0000000000000000000000000000000000000000 100644
+--- a/lineage_ginkgo.mk
++++ b/lineage_ginkgo.mk
+@@ -12,6 +12,9 @@
+ # Inherit from ginkgo device
+ $(call inherit-product, device/xiaomi/ginkgo/device.mk)
+
++# iFruit OS HOME shell and product configuration.
++$(call inherit-product, packages/apps/ifruit-os/product.mk)
++
+ PRODUCT_NAME := lineage_ginkgo
+ PRODUCT_DEVICE := ginkgo
+ PRODUCT_MANUFACTURER := Xiaomi
