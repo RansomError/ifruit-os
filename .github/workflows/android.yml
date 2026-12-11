@@ -20,6 +20,10 @@ jobs:
           gradle-version: "8.9"
       - name: Test key gesture recognizer
         run: bash tools/test-key-gesture.sh
+      - name: Validate ROM integration metadata
+        run: |
+          python3 tools/validate-rom-integration.py
+          bash -n rom/scripts/apply-ginkgo-integration.sh
       - name: Build Android app
         run: gradle assembleDebug
       - name: Upload prototype APK
