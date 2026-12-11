@@ -1,0 +1,24 @@
+name: Android prototype
+
+on:
+  push:
+    branches: ["main", "prototype/**"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: Test key gesture recognizer
+        run: bash tools/test-key-gesture.sh
+      - name: Build Android app
+        run: gradle assembleDebug
