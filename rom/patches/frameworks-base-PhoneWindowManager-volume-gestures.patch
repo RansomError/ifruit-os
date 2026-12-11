@@ -3,10 +3,10 @@ Subject: [PATCH] policy: add global iFruit volume-key gestures
 
 --- a/services/core/java/com/android/server/policy/PhoneWindowManager.java
 +++ b/services/core/java/com/android/server/policy/PhoneWindowManager.java
-@@ -3321,4 +3321,74 @@
+@@ -3321,5 +3321,75 @@
                          .build());
      }
-
+ 
 +    /**
 +     * Triple Volume Down opens the dialer. The normal key events are still
 +     * delivered, so single presses and system key chords keep their defaults.
