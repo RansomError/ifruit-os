@@ -1,6 +1,6 @@
 # Building iFruit OS for Redmi Note 8 (ginkgo)
 
-This repository contains the Soong module and product/manifest integration needed to include the iFruit HOME shell in a LineageOS 24.0 source checkout. It is still not a finished ROM: global volume-key handling and the privileged connectivity toggle remain platform work, and the complete ROM has not yet been compiled or device-tested.
+This repository contains the HOME shell, a ROM-only privileged connectivity receiver, a Soong module, product configuration and two source patches for LineageOS 24.0. It is still not a verified flashable ROM: the full platform build and real-device tests have not yet been run.
 
 ## Before syncing
 
@@ -24,13 +24,20 @@ repo sync -c -j8
 
 The local manifest checks this repository out at `packages/apps/ifruit-os`, where Soong discovers `Android.bp`.
 
-## Apply the ginkgo product integration
+## Apply the ROM changes
+
+From the Android source root:
 
 ```bash
 bash packages/apps/ifruit-os/rom/scripts/apply-ginkgo-integration.sh
 ```
 
-This applies one small patch to `device/xiaomi/ginkgo/lineage_ginkgo.mk`. It adds the iFruit product makefile without modifying any other project. The product makefile installs the platform-signed privileged HOME app and removes the standard Launcher3 HOME packages so iFruitShell is the normal Home activity.
+The script verifies both patches before applying either one:
+
+1. Adds `packages/apps/ifruit-os/product.mk` to `device/xiaomi/ginkgo/lineage_ginkgo.mk`.
+2. Adds the Volume Down ×3 and Volume Up ×2 gesture rules to `frameworks/base/services/core/java/com/android/server/policy/PhoneWindowManager.java`.
+
+It is idempotent and reports when either patch is already applied. It does not modify any other projects.
 
 ## Build
 
@@ -52,13 +59,11 @@ If the branch's lunch target naming differs on the chosen manifest revision, use
 
 ## Current implementation boundary
 
-- Soong build definition: added in `Android.bp`.
-- Product package selection: added in `product.mk`.
-- Repo manifest entry: added in `rom/local_manifests/ifruit-os.xml`.
-- Ginkgo product include patch: added in `rom/patches/`.
-- Applying the patch is separate and explicit; the script does not change or sync other projects.
-- The prototype currently recognizes volume gestures only while its Activity is foregrounded.
-- The double-Volume-Up broadcast is only a contract. The privileged receiver that changes Wi-Fi and mobile data is not implemented yet.
-- No full ROM ZIP has been built, booted, or tested on a physical phone.
+- Soong build definition and platform-signed system_ext app: added.
+- Product package selection and launcher removal: added.
+- Privileged Wi-Fi/mobile-data receiver: added to ROM-only Kotlin source and manifest.
+- Global hardware gestures: patch added for `PhoneWindowManager`'s existing `SingleKeyGestureDetector`.
+- Single volume presses retain normal handling. Multi-press sequences also change volume because the framework detector observes events without consuming them.
+- No full ROM ZIP has been built, booted or tested on a physical phone.
 
-Do not rent a server or flash anything solely because the app prototype CI passes. The full LineageOS build and runtime tests are still required.
+Do not rent a server or flash solely because the APK prototype CI passes. The full LineageOS build and real-device validation are still required.
