@@ -1,8 +1,8 @@
 [
-  {"id":"ifruit","name":"iFruit","url":""},
-  {"id":"gta6-phone","name":"GTA 6 Phone","url":""},
-  {"id":"lifeinvader","name":"Lifeinvader","url":""},
-  {"id":"snapmatic","name":"Snapmatic","url":""},
-  {"id":"whatup","name":"WhatUP","url":""},
-  {"id":"eyefind","name":"Eyefind","url":""}
+  {"id":"ifruit","name":"iFruit","url":"https://ifruit-sim.yifubei.top/"},
+  {"id":"gta6-phone","name":"GTA 6 Phone","url":"https://www.antwen.cn/gta6/phone"},
+  {"id":"lifeinvader","name":"Lifeinvader","url":"https://www.antwen.cn/lifeinvader"},
+  {"id":"snapmatic","name":"Snapmatic","url":"https://www.antwen.cn/snapmatic"},
+  {"id":"whatup","name":"WhatUP","url":"https://www.antwen.cn/whatup"},
+  {"id":"eyefind","name":"Eyefind","url":"https://www.antwen.cn/phone"}
 ]
