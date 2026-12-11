@@ -10,7 +10,7 @@ Subject: [PATCH] policy: add global iFruit volume-key gestures
 +    /**
 +     * Triple Volume Down opens the dialer. The normal key events are still
 +     * delivered, so single presses and system key chords keep their defaults.
-     * Do not launch the dialer over the device credential screen.
++     * Do not launch the dialer over the device credential screen.
 +     */
 +    private final class IfruitVolumeDownRule
 +            extends SingleKeyGestureDetector.SingleKeyRule {
@@ -29,7 +29,8 @@ Subject: [PATCH] policy: add global iFruit volume-key gestures
 +                    || event.getType() != SingleKeyGestureEvent.SINGLE_KEY_GESTURE_TYPE_PRESS
 +                    || event.getPressCount() != 3
 +                    || event.getDefaultDisplayStateOnGestureStart()
-+                            != android.view.Display.STATE_ON) {
++                            != android.view.Display.STATE_ON
+                    || keyguardOn()) {
 +                return;
 +            }
 +            TelecomManager telecomManager = getTelecommService();
