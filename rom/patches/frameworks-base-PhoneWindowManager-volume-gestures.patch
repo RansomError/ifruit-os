@@ -30,7 +30,7 @@ Subject: [PATCH] policy: add global iFruit volume-key gestures
 +                    || event.getPressCount() != 3
 +                    || event.getDefaultDisplayStateOnGestureStart()
 +                            != android.view.Display.STATE_ON
-                    || keyguardOn()) {
++                    || keyguardOn()) {
 +                return;
 +            }
 +            TelecomManager telecomManager = getTelecommService();
