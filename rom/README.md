@@ -17,7 +17,7 @@ The exact sync/build steps are in [BUILDING.md](BUILDING.md).
 
 The framework patch registers two `SingleKeyRule` implementations in `PhoneWindowManager`:
 
-- Volume Down ×3 → launches the standard Android dialer with `Intent.ACTION_DIAL`.
+- Volume Down ×3 → launches the standard Android dialer with `Intent.ACTION_DIAL`, only while the display is on, the device is unlocked, and no call is active or ringing.
 - Volume Up ×2 → sends an explicit broadcast to the ROM-only connectivity receiver.
 - Single Volume Up/Down → retain Android's normal volume handling.
 - Power → not modified.
