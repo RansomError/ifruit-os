@@ -3,13 +3,14 @@ Subject: [PATCH] policy: add global iFruit volume-key gestures
 
 --- a/services/core/java/com/android/server/policy/PhoneWindowManager.java
 +++ b/services/core/java/com/android/server/policy/PhoneWindowManager.java
-@@ -3321,5 +3321,75 @@
+@@ -3321,5 +3321,77 @@
                          .build());
      }
  
 +    /**
 +     * Triple Volume Down opens the dialer. The normal key events are still
 +     * delivered, so single presses and system key chords keep their defaults.
+     * Do not launch the dialer over the device credential screen.
 +     */
 +    private final class IfruitVolumeDownRule
 +            extends SingleKeyGestureDetector.SingleKeyRule {
@@ -79,7 +80,7 @@ Subject: [PATCH] policy: add global iFruit volume-key gestures
 +
      private void initSingleKeyGestureRules(Looper looper) {
          mSingleKeyGestureDetector = SingleKeyGestureDetector.get(mContext, looper);
-@@ -3340,4 +3410,6 @@
+@@ -3340,4 +3412,6 @@
          mSingleKeyGestureDetector.addRule(new StylusTailButtonRule());
          mSingleKeyGestureDetector.addRule(new AppSwitchKeyRule());
          mSingleKeyGestureDetector.addRule(new AssistKeyRule());
