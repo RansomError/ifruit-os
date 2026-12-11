@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+    <remote name="ifruit-os" fetch="https://github.com/" />
+    <project
+        name="RansomError/ifruit-os"
+        path="packages/apps/ifruit-os"
+        remote="ifruit-os"
+        revision="prototype/android-shell" />
+</manifest>
