@@ -3,7 +3,7 @@ Subject: [PATCH] policy: add global iFruit volume-key gestures
 
 --- a/services/core/java/com/android/server/policy/PhoneWindowManager.java
 +++ b/services/core/java/com/android/server/policy/PhoneWindowManager.java
-@@ -3321,6 +3321,56 @@
+@@ -3321,4 +3321,74 @@
                          .build());
      }
 
@@ -79,7 +79,7 @@ Subject: [PATCH] policy: add global iFruit volume-key gestures
 +
      private void initSingleKeyGestureRules(Looper looper) {
          mSingleKeyGestureDetector = SingleKeyGestureDetector.get(mContext, looper);
-@@ -3340,6 +3390,8 @@
+@@ -3340,4 +3410,6 @@
          mSingleKeyGestureDetector.addRule(new StylusTailButtonRule());
          mSingleKeyGestureDetector.addRule(new AppSwitchKeyRule());
          mSingleKeyGestureDetector.addRule(new AssistKeyRule());
