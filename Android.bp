@@ -5,7 +5,10 @@ android_app {
     name: "iFruitShell",
 
     manifest: "app/src/main/AndroidManifest.xml",
-    srcs: ["app/src/main/java/**/*.kt"],
+    srcs: [
+        "app/src/main/java/**/*.kt",
+        "rom/system/src/**/*.kt",
+    ],
     asset_dirs: ["app/src/main/assets"],
 
     min_sdk_version: "26",
