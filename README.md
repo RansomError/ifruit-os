@@ -1,8 +1,8 @@
 # iFruit OS
 
-Source starter for a genuine custom Android ROM targeting Xiaomi Redmi Note 8 (ginkgo).
+Source starter for a genuine custom Android ROM targeting Xiaomi Redmi Note 8 (**ginkgo**).
 
-This repository currently contains the first Android shell prototype. It is not yet a complete custom ROM and is not a flashable ZIP.
+This repository contains an Android HOME/WebView shell prototype plus the first LineageOS product-integration files. It is **not yet a complete custom ROM and is not a flashable ZIP**.
 
 ## The six requested web experiences
 
@@ -17,46 +17,49 @@ These exact pages were found on the public GTA Database navigation and checked l
 
 The WhatUP endpoint currently returns a sign-in page. The GTA 6 Phone page also contains links/apps for WhatUp and Snapmatic. The iFruit page links to the GTA 6 Phone experience. URLs are kept as original remote pages; the prototype does not download or rewrite their HTML, CSS, JavaScript or artwork.
 
-## Requirements locked into the prototype
+## User-facing requirements
 
-- The visible experience is restricted to the six requested websites; the shell does not add widgets, settings panels or unrelated apps.
-- Website appearance and animations are left to their original pages.
-- Volume Down ×3 opens the standard Android dialer.
-- Volume Up ×2 sends a request to the ROM's privileged connectivity component to toggle internet connectivity.
-- A single volume press is delayed briefly so a multi-press can be recognized; if it is not part of a shortcut, normal Android volume adjustment is performed.
-- Power is not intercepted and keeps its normal Android behavior.
+- The HOME shell opens the iFruit experience first and keeps the original site UI.
+- Only the six requested web experiences are configured; no custom widgets, settings panels or unrelated home-screen apps are added.
+- Volume Down ×3 opens the standard Android dialer (currently only while the prototype Activity is foregrounded).
+- Volume Up ×2 sends a protected request to the future ROM connectivity component.
+- Power retains normal Android behavior.
 
-## Repository structure
+## ROM integration files now included
 
-- app/ — Android WebView HOME-shell prototype.
-- app/src/main/assets/sites.json — the six exact site endpoints.
-- rom/ — ROM integration notes and the privileged broadcast contract.
-- tools/test-key-gesture.sh — dependency-free tests for the multi-press recognizer.
-- .github/workflows/ — build and test workflow.
+- `Android.bp` — native Soong build definition for a platform-signed privileged system_ext app.
+- `product.mk` — adds `iFruitShell` and removes the stock Launcher3 HOME packages.
+- `rom/local_manifests/ifruit-os.xml` — checks this project out as `packages/apps/ifruit-os`.
+- `rom/patches/device-xiaomi-ginkgo-lineage_ginkgo.mk.patch` — includes the iFruit product makefile in the ginkgo product.
+- `rom/scripts/apply-ginkgo-integration.sh` — applies that patch only after checking the Android source tree and patch context.
+- `rom/BUILDING.md` — server/source sync and build instructions.
 
-## Build the prototype on your PC
+See [ROM build instructions](rom/BUILDING.md) before renting a build server.
 
-1. Install Android Studio and JDK 17.
-2. Open this repository as an Android Studio project.
-3. Let Gradle sync and build the app module.
-4. The prototype loads iFruit first; navigation within the pages leads to the other GTA experiences.
+## Android prototype
 
-The GitHub Actions workflow runs the gesture-recognizer tests and builds the Android app.
+- `app/` — Android WebView HOME-shell prototype.
+- `app/src/main/assets/sites.json` — the six exact site endpoints.
+- `tools/test-key-gesture.sh` — dependency-free tests for the multi-press recognizer.
+- `.github/workflows/` — Android app CI and static ROM-integration checks.
+
+The GitHub Actions workflow tests the gesture recognizer, checks the ROM integration metadata, and builds the prototype APK. That is not equivalent to compiling the full LineageOS image.
 
 ## Current limitations — important
 
-- The Wi-Fi/mobile-data switch is a ROM service contract, not an implemented Android app-level toggle. The privileged receiver must be added to the custom ROM and tested on the actual device.
-- Triple/double key handling currently lives in the foreground prototype Activity. A production ROM must move handling to a system-level component if it must work from the lock screen or while another activity is in front.
-- The app has not yet been integrated into the LineageOS product build, compiled as a flashable ROM, or tested on a physical Redmi Note 8.
-- Do not flash this prototype. It is source code for the development stage.
+- The privileged broadcast receiver that actually toggles Wi-Fi and mobile data is **not implemented yet**.
+- The Volume Down ×3 and Volume Up ×2 logic still lives in the foreground Activity; the framework-level handler needed for lock-screen/global operation is **not implemented yet**.
+- The Soong/product integration files have not yet been tested by a full LineageOS build.
+- The project has not been compiled into a flashable ROM, booted, or tested on a physical Redmi Note 8.
+- Do not flash the prototype APK. Wait for a complete ROM build and device validation.
 
 ## Target platform
 
-The official LineageOS wiki currently lists LineageOS 24.0 / Android 17 for Redmi Note 8 (ginkgo):
+The target is LineageOS 24.0 for Redmi Note 8 (**ginkgo**), not Redmi Note 8T (**willow**):
 
 - Device page: https://wiki.lineageos.org/devices/ginkgo/variant1/
 - Build guide: https://wiki.lineageos.org/devices/ginkgo/build/variant1/
 - Official device tree: https://github.com/LineageOS/android_device_xiaomi_ginkgo
 - Kernel source: https://github.com/LineageOS/android_kernel_xiaomi_sm6125
 
-The build guide recommends around 64 GB RAM and 400 GB storage for recent LineageOS branches. The 1 TB SSD at home is above the recommended storage capacity if at least 400 GB is free. The PC's 16 GB RAM is below the guide's stated 64 GB recommendation, so RAM is the limiting resource for a full ROM compile; the server or a RAM upgrade decision should be based on that.
+The LineageOS build guide recommends around 64 GB RAM and 400 GB storage for recent branches. The 1 TB SSD at home is adequate if at least 400 GB is free; the PC's 16 GB RAM is below the stated recommendation, so use a server with sufficient RAM for the full build.
