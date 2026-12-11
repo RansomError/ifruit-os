@@ -5,25 +5,19 @@ import android.content.Intent
 import android.util.Log
 
 /**
- * Contract between the user-facing shell and the ROM-only privileged component.
- * The receiver is intentionally not implemented in the app prototype: toggling
- * mobile data requires platform-level integration on modern Android.
+ * Same-package broadcast to the non-exported ROM-only connectivity receiver.
+ * The receiver is included only by the platform Soong build.
  */
 object ConnectivityBridge {
-    private const val SYSTEM_PACKAGE = "org.ifruit.os.system"
+    private const val SYSTEM_PACKAGE = "org.ifruit.os"
     private const val ACTION_TOGGLE_INTERNET = "org.ifruit.os.action.TOGGLE_INTERNET"
-    private const val SIGNATURE_PERMISSION = "org.ifruit.os.permission.CONTROL_CONNECTIVITY"
 
     fun requestInternetToggle(context: Context) {
         val request = Intent(ACTION_TOGGLE_INTERNET).setPackage(SYSTEM_PACKAGE)
         try {
-            context.sendBroadcast(request, SIGNATURE_PERMISSION)
+            context.sendBroadcast(request)
         } catch (securityException: SecurityException) {
-            Log.e(
-                "iFruitOS",
-                "Privileged connectivity service is not installed or permission is missing.",
-                securityException
-            )
+            Log.e("iFruitOS", "Cannot reach the ROM connectivity component.", securityException)
         }
     }
 }
