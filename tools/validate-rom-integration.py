@@ -30,11 +30,11 @@ require(application is not None, "application block is missing")
 require(application.find("activity") is not None, "HOME activity is missing")
 receiver = application.find("receiver")
 require(receiver is not None, "connectivity receiver is missing")
-require(receiver.attrib.get("android:name") == ".ConnectivityToggleReceiver",
+require(receiver.attrib.get("{http://schemas.android.com/apk/res/android}name") == ".ConnectivityToggleReceiver",
         "wrong connectivity receiver class")
-require(receiver.attrib.get("android:exported") == "true",
+require(receiver.attrib.get("{http://schemas.android.com/apk/res/android}exported") == "true",
         "framework broadcast requires an exported receiver")
-require(receiver.attrib.get("android:permission") == "android.permission.MODIFY_PHONE_STATE",
+require(receiver.attrib.get("{http://schemas.android.com/apk/res/android}permission") == "android.permission.MODIFY_PHONE_STATE",
         "connectivity receiver is not protected by MODIFY_PHONE_STATE")
 
 uses_permissions = {
