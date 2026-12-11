@@ -1,32 +1,44 @@
 # ROM integration notes
 
-This folder documents the boundary between the app prototype and the LineageOS platform. It does not contain a complete LineageOS device tree or flashable image.
+This repository now contains the first build integration for LineageOS 24.0 / Redmi Note 8 (`ginkgo`):
 
-## HOME component
+- `../Android.bp` builds the existing Kotlin shell directly with Soong as a platform-signed privileged app.
+- `../product.mk` includes the shell in the product and removes the standard Launcher3 HOME packages.
+- `local_manifests/ifruit-os.xml` checks the repository out at `packages/apps/ifruit-os`.
+- `patches/device-xiaomi-ginkgo-lineage_ginkgo.mk.patch` adds the product makefile to the ginkgo product.
+- `scripts/apply-ginkgo-integration.sh` checks the device product file and applies the patch safely.
 
-After the Android app has been built and reviewed, add it to the ginkgo product configuration as a system app and configure the HOME role/preferred activity in the ROM product. Keep the system's required telephony, permission, update, security, Wi-Fi and mobile-data services installed; they remain background platform services and are not extra user-facing app screens.
+The exact build and sync steps are in [BUILDING.md](BUILDING.md).
 
-## Hardware-key behavior
+## Still required before this is a genuine iFruit OS ROM
 
-The prototype recognizes shortcuts while its Activity is foregrounded. Production behavior must be moved to a system-level key-event handler so it can work consistently while the screen is unlocked and the WebView shell is active. Preserve the regular Power key behavior.
+### System-wide volume-key behavior
 
-- Volume Down ×3 → Intent.ACTION_DIAL.
-- Volume Up ×2 → send the signature-protected request described below.
-- Single Volume Up/Down → normal suggested-stream volume adjustment after the gesture window.
+The current recognizer runs only while the HOME Activity is foregrounded. Production behavior must be implemented in the Android input policy/framework so the gestures work outside the app without breaking regular volume changes, the screenshot chord, accessibility shortcuts, emergency calling, or Power behavior.
 
-## Connectivity service contract
+- Volume Down ×3 → launch the standard dialer.
+- Volume Up ×2 → request an Internet toggle.
+- Single Volume Up/Down → retain normal volume behavior after the gesture window.
+- Power → untouched.
 
-The prototype sends an explicit, signature-protected broadcast:
+### Privileged connectivity component
 
-- Action: org.ifruit.os.action.TOGGLE_INTERNET
-- Target package: org.ifruit.os.system
-- Required permission: org.ifruit.os.permission.CONTROL_CONNECTIVITY
+The app currently sends an explicit, signature-protected broadcast contract:
 
-The receiving privileged service is NOT implemented yet. It must be added to the ROM with a signature-level permission and use the exact APIs/framework hooks available in the chosen LineageOS branch to change Wi-Fi and mobile-data state. Do not attempt to bypass Android's permission model from the ordinary WebView process.
+- Action: `org.ifruit.os.action.TOGGLE_INTERNET`
+- Target package: `org.ifruit.os.system`
+- Required permission: `org.ifruit.os.permission.CONTROL_CONNECTIVITY`
 
-## Before any device flash
+The receiving privileged service is **not implemented yet**. It must use the exact APIs and permission model of the selected LineageOS branch to change Wi-Fi and mobile-data state. Do not attempt to bypass Android's permission model from the ordinary WebView process.
 
-- Confirm the exact model and codename (ginkgo, not willow/Redmi Note 8T).
+### Device and safety validation
+
+Before any flash:
+
+- Confirm exact model/codename (`ginkgo`, not `willow`).
 - Build and boot the base LineageOS image first.
-- Integrate the HOME component and privileged service as separate, reviewable changes.
-- Test calling, emergency-call availability, SIM registration, Wi-Fi, mobile data, sound, screen lock/wake and recovery.
+- Compile the Soong app module and the full ROM.
+- Test normal calls, emergency-call availability, SIM registration, Wi-Fi, mobile data, sound, screen lock/wake, HOME resolution, recovery and OTA behavior.
+- Keep a known-good recovery/backup path.
+
+No full ROM has been built or tested on physical hardware yet.
