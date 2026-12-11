@@ -85,6 +85,7 @@ framework_patch = (
 require("IfruitVolumeDownRule" in framework_patch and "KEYCODE_VOLUME_DOWN" in framework_patch,
         "global triple-Volume-Down rule is missing")
 require("Intent.ACTION_DIAL" in framework_patch, "triple-press dialer action is missing")
+require("keyguardOn()" in framework_patch, "dialer shortcut must not launch over the lock screen")
 require("IfruitVolumeUpRule" in framework_patch and "KEYCODE_VOLUME_UP" in framework_patch,
         "global double-Volume-Up rule is missing")
 require("org.ifruit.os.action.TOGGLE_INTERNET" in framework_patch,
