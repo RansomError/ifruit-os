@@ -2,7 +2,7 @@
 
 Source starter for a genuine custom Android ROM targeting Xiaomi Redmi Note 8 (**ginkgo**).
 
-This repository contains an Android HOME/WebView shell prototype plus the first LineageOS product-integration files. It is **not yet a complete custom ROM and is not a flashable ZIP**.
+This repository contains an Android HOME/WebView shell, a ROM-only privileged connectivity receiver, and initial LineageOS product/framework integration. It is **not yet a complete custom ROM and is not a flashable ZIP**.
 
 ## The six requested web experiences
 
@@ -21,37 +21,39 @@ The WhatUP endpoint currently returns a sign-in page. The GTA 6 Phone page also 
 
 - The HOME shell opens the iFruit experience first and keeps the original site UI.
 - Only the six requested web experiences are configured; no custom widgets, settings panels or unrelated home-screen apps are added.
-- Volume Down ×3 opens the standard Android dialer (currently only while the prototype Activity is foregrounded).
-- Volume Up ×2 sends a protected request to the future ROM connectivity component.
-- Power retains normal Android behavior.
+- Triple Volume Down and double Volume Up are registered in the LineageOS framework policy, not the foreground Activity.
+- The framework observes the multi-press gestures without consuming volume events, so the sequence also makes the normal volume changes. This behaviour needs a real-device feel check.
+- Power handling is not changed.
 
-## ROM integration files now included
+## ROM integration files
 
-- `Android.bp` — native Soong build definition for a platform-signed privileged system_ext app.
-- `product.mk` — adds `iFruitShell` and removes the stock Launcher3 HOME packages.
+- `Android.bp` — Soong module for platform-signed privileged system_ext app and ROM-only receiver.
+- `product.mk` — adds `iFruitShell` and removes the standard Launcher3 HOME packages.
 - `rom/local_manifests/ifruit-os.xml` — checks this project out as `packages/apps/ifruit-os`.
 - `rom/patches/device-xiaomi-ginkgo-lineage_ginkgo.mk.patch` — includes the iFruit product makefile in the ginkgo product.
-- `rom/scripts/apply-ginkgo-integration.sh` — applies that patch only after checking the Android source tree and patch context.
-- `rom/BUILDING.md` — server/source sync and build instructions.
+- `rom/patches/frameworks-base-PhoneWindowManager-volume-gestures.patch` — installs global triple-down and double-up rules.
+- `rom/scripts/apply-ginkgo-integration.sh` — checks and applies both source patches.
+- `rom/system/src/org/ifruit/os/ConnectivityToggleReceiver.kt` — toggles Wi-Fi and mobile data together with platform APIs.
+- `rom/BUILDING.md` — sync and server build instructions.
 
 See [ROM build instructions](rom/BUILDING.md) before renting a build server.
 
-## Android prototype
+## Android prototype and CI
 
 - `app/` — Android WebView HOME-shell prototype.
 - `app/src/main/assets/sites.json` — the six exact site endpoints.
-- `tools/test-key-gesture.sh` — dependency-free tests for the multi-press recognizer.
-- `.github/workflows/` — Android app CI and static ROM-integration checks.
+- `tools/test-key-gesture.sh` — tests the standalone gesture recognizer helper.
+- `.github/workflows/` — tests gesture helper behaviour, checks ROM metadata and builds the standalone APK.
 
-The GitHub Actions workflow tests the gesture recognizer, checks the ROM integration metadata, and builds the prototype APK. That is not equivalent to compiling the full LineageOS image.
+The CI APK build does not compile the full LineageOS framework or a flashable ROM.
 
 ## Current limitations — important
 
-- The privileged broadcast receiver that actually toggles Wi-Fi and mobile data is **not implemented yet**.
-- The Volume Down ×3 and Volume Up ×2 logic still lives in the foreground Activity; the framework-level handler needed for lock-screen/global operation is **not implemented yet**.
-- The Soong/product integration files have not yet been tested by a full LineageOS build.
+- The Soong/product/framework integration has not yet been compiled as part of a full LineageOS build.
+- The connectivity receiver and global framework rules have not yet been tested on physical Redmi Note 8 hardware; Wi-Fi/modem permissions and carrier behaviour must be confirmed on-device.
+- The system framework multi-press rule does not suppress the normal volume changes for the double/triple sequence.
 - The project has not been compiled into a flashable ROM, booted, or tested on a physical Redmi Note 8.
-- Do not flash the prototype APK. Wait for a complete ROM build and device validation.
+- Do not flash the prototype APK or any unverified ZIP.
 
 ## Target platform
 
