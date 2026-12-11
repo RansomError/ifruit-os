@@ -1,44 +1,46 @@
 # ROM integration notes
 
-This repository now contains the first build integration for LineageOS 24.0 / Redmi Note 8 (`ginkgo`):
+This repository contains the first ROM-level implementation for LineageOS 24.0 / Redmi Note 8 (`ginkgo`):
 
-- `../Android.bp` builds the existing Kotlin shell directly with Soong as a platform-signed privileged app.
-- `../product.mk` includes the shell in the product and removes the standard Launcher3 HOME packages.
-- `local_manifests/ifruit-os.xml` checks the repository out at `packages/apps/ifruit-os`.
-- `patches/device-xiaomi-ginkgo-lineage_ginkgo.mk.patch` adds the product makefile to the ginkgo product.
-- `scripts/apply-ginkgo-integration.sh` checks the device product file and applies the patch safely.
+- `../Android.bp` builds the existing Kotlin shell and ROM-only connectivity receiver directly with Soong as a platform-signed privileged app.
+- `../product.mk` installs the HOME shell and removes the standard Launcher3 HOME packages.
+- `local_manifests/ifruit-os.xml` checks this repository out at `packages/apps/ifruit-os`.
+- `patches/device-xiaomi-ginkgo-lineage_ginkgo.mk.patch` includes the iFruit product makefile in the ginkgo product.
+- `patches/frameworks-base-PhoneWindowManager-volume-gestures.patch` adds global multi-press rules to the framework's existing `SingleKeyGestureDetector`.
+- `scripts/apply-ginkgo-integration.sh` checks both upstream trees and both patches before applying either.
 
-The exact build and sync steps are in [BUILDING.md](BUILDING.md).
+The exact sync/build steps are in [BUILDING.md](BUILDING.md).
 
-## Still required before this is a genuine iFruit OS ROM
+## Implemented in source
 
-### System-wide volume-key behavior
+### Global hardware-key recognition
 
-The current recognizer runs only while the HOME Activity is foregrounded. Production behavior must be implemented in the Android input policy/framework so the gestures work outside the app without breaking regular volume changes, the screenshot chord, accessibility shortcuts, emergency calling, or Power behavior.
+The framework patch registers two `SingleKeyRule` implementations in `PhoneWindowManager`:
 
-- Volume Down ×3 → launch the standard dialer.
-- Volume Up ×2 → request an Internet toggle.
-- Single Volume Up/Down → retain normal volume behavior after the gesture window.
-- Power → untouched.
+- Volume Down ×3 → launches the standard Android dialer with `Intent.ACTION_DIAL`.
+- Volume Up ×2 → sends an explicit broadcast to the ROM-only connectivity receiver.
+- Single Volume Up/Down → retain Android's normal volume handling.
+- Power → not modified.
 
-### Privileged connectivity component
+The rules only act when the default display was on at the start of the sequence, and they stay inactive during ringing or an ongoing call. Because the existing detector observes rather than consumes the volume events, multi-press sequences also produce the ordinary volume changes. This is deliberate in this first implementation and should be checked against the desired feel on the actual device. The framework patch leaves existing key combinations such as Volume Down + Power to the existing policy path.
 
-The app currently sends an explicit, signature-protected broadcast contract:
+### Privileged Internet toggle
 
-- Action: `org.ifruit.os.action.TOGGLE_INTERNET`
-- Target package: `org.ifruit.os.system`
-- Required permission: `org.ifruit.os.permission.CONTROL_CONNECTIVITY`
+The Soong-only `rom/system/src/org/ifruit/os/ConnectivityToggleReceiver.kt` runs inside the platform-signed privileged HOME app:
 
-The receiving privileged service is **not implemented yet**. It must use the exact APIs and permission model of the selected LineageOS branch to change Wi-Fi and mobile-data state. Do not attempt to bypass Android's permission model from the ordinary WebView process.
+- Volume Up ×2 requests the receiver through `org.ifruit.os.action.TOGGLE_INTERNET`.
+- If Wi-Fi or mobile data is enabled, the receiver requests both off; if both are off, it requests both on.
+- Wi-Fi uses `WifiManager.setWifiEnabled`.
+- Mobile data uses `TelephonyManager.setDataEnabledForReason(DATA_ENABLED_REASON_USER, ...)`.
+- The receiver requires `android.permission.MODIFY_PHONE_STATE` from its sender and is included only in the platform Soong build.
 
-### Device and safety validation
+This code is source-verified against the selected LineageOS 24.0 API use in SystemUI, but it has not yet been compiled inside a full platform build or tested on a phone. Hardware, modem and carrier restrictions can still reject a request; failures are logged separately for Wi-Fi and mobile data.
 
-Before any flash:
+## Still required before release
 
-- Confirm exact model/codename (`ginkgo`, not `willow`).
-- Build and boot the base LineageOS image first.
-- Compile the Soong app module and the full ROM.
-- Test normal calls, emergency-call availability, SIM registration, Wi-Fi, mobile data, sound, screen lock/wake, HOME resolution, recovery and OTA behavior.
-- Keep a known-good recovery/backup path.
+- Compile the Soong module and full LineageOS image using the new source patches.
+- Test boot, HOME resolution, volume actions, screenshot chord, lock/wake, incoming and active calls, SIM registration, Wi-Fi and mobile data on a physical `ginkgo`.
+- Verify that the exact model is `ginkgo`, not Redmi Note 8T `willow`.
+- Keep a known-good recovery and backup path before flashing.
 
-No full ROM has been built or tested on physical hardware yet.
+No full ROM has been built, booted or tested on physical hardware yet. The patches are not proof that the ROM compiles; the server build is the next required verification.
