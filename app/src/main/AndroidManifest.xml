@@ -23,6 +23,7 @@
         </activity>
         <receiver
             android:name=".ConnectivityToggleReceiver"
-            android:exported="false" />
+            android:exported="true"
+            android:permission="android.permission.MODIFY_PHONE_STATE" />
     </application>
 </manifest>
