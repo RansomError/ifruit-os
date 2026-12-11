@@ -22,3 +22,10 @@ jobs:
         run: bash tools/test-key-gesture.sh
       - name: Build Android app
         run: gradle assembleDebug
+      - name: Upload prototype APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ifruit-os-debug-shell-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
